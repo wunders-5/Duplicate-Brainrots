@@ -1,0 +1,124 @@
+--// SERVICIOS
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+--// GUI BASE
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+--// FRAME PRINCIPAL
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 320, 0, 160)
+Frame.Position = UDim2.new(0.5, -160, 0.5, -80)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.Active = true -- 🔥 IMPORTANTE (arreglo drag)
+Frame.Parent = ScreenGui
+
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 12)
+
+local Stroke = Instance.new("UIStroke", Frame)
+Stroke.Color = Color3.fromRGB(0, 170, 255)
+Stroke.Thickness = 1.5
+
+--// TÍTULO
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "Duplicate Brainrots"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = Frame
+
+--// TEXTBOX
+local TextBox = Instance.new("TextBox")
+TextBox.Size = UDim2.new(0.6, 0, 0, 40)
+TextBox.Position = UDim2.new(0.05, 0, 0.55, -20)
+TextBox.PlaceholderText = "Write amount..."
+TextBox.Text = ""
+TextBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TextBox.TextColor3 = Color3.fromRGB(255,255,255)
+TextBox.Font = Enum.Font.Gotham
+TextBox.TextScaled = true
+TextBox.ClearTextOnFocus = false
+TextBox.Parent = Frame
+
+Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 8)
+
+--// BOTÓN TOGGLE (AHORA REAL)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 60, 0, 30)
+ToggleButton.Position = UDim2.new(0.75, 0, 0.55, -15)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(70,70,70)
+ToggleButton.Text = ""
+ToggleButton.Parent = Frame
+
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+-- CÍRCULO
+local Circle = Instance.new("Frame")
+Circle.Size = UDim2.new(0, 24, 0, 24)
+Circle.Position = UDim2.new(0, 3, 0.5, -12)
+Circle.BackgroundColor3 = Color3.fromRGB(255,255,255)
+Circle.Parent = ToggleButton
+
+Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
+
+--// ESTADO
+local enabled = false
+
+--// TOGGLE FUNCIONAL
+ToggleButton.MouseButton1Click:Connect(function()
+	enabled = not enabled
+	
+	if enabled then
+		TweenService:Create(ToggleButton, TweenInfo.new(0.25), {
+			BackgroundColor3 = Color3.fromRGB(0,170,255)
+		}):Play()
+		
+		TweenService:Create(Circle, TweenInfo.new(0.25), {
+			Position = UDim2.new(1, -27, 0.5, -12)
+		}):Play()
+	else
+		TweenService:Create(ToggleButton, TweenInfo.new(0.25), {
+			BackgroundColor3 = Color3.fromRGB(70,70,70)
+		}):Play()
+		
+		TweenService:Create(Circle, TweenInfo.new(0.25), {
+			Position = UDim2.new(0, 3, 0.5, -12)
+		}):Play()
+	end
+end)
+
+--// DRAG REAL (ARREGLADO)
+local dragging = false
+local dragStart
+local startPos
+
+Frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = Frame.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		
+		Frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
